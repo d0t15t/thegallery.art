@@ -44,9 +44,10 @@
               {% endif %}
             </li>
           {% endfor %}
-          {% if drupal_block('language_switcher') and not disable_lang_switch %}
+          {% set lang_switch = drupal_block('language_dropdown_block:language_interface') %}
+          {% if lang_switch and not disable_lang_switch %}
             <li>
-              {{ drupal_block('language_dropdown_block:language_interface') }}
+              {{ lang_switch }}
             </li>
           {% endif %}
         </ul>
