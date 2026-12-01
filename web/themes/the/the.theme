@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * @file
+ * Functions to support theming.
+ */
+
+use Drupal\Core\Entity\EntityBase;
+
+function the_theme_suggestions_node_alter(array &$suggestions, array $vars) {
+  $node = $vars['elements']['#node'] ?? NULL;
+  if (!$node) return;
+  $display_mode = $vars['elements']['#view_mode'] ?? NULL;
+  if (\Drupal::service('path.matcher')->isFrontPage() && $display_mode === 'full' && $node->bundle() === 'page'){
+    $suggestions[] = 'node__page__full__frontpage';
+  }
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter().
+ */
+function the_theme_suggestions_field_alter(array &$suggestions, array $vars) {
+  if ($vars['element']['#field_name'] === 'field_images' && $vars['element']['#bundle'] == 'artwork') {
+    $display_mode = $vars['element']['#view_mode'];
+    $suggestions[] = join('__', ['field', 'node', 'field_images', 'artwork', $display_mode]);
+  }
+
+  if ($vars["element"]["#field_type"] === 'text_long') {
+    if (isset($vars["element"]["#formatter"]))
+      $suggestions[] = join('__', [
+        $vars["element"]['#theme'],
+        $vars["element"]['#entity_type'],
+        $vars["element"]['#field_name'],
+        $vars["element"]['#bundle'],
+        $vars["element"]["#formatter"],
+      ]);
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function the_preprocess_node(&$vars) {
+}
+
+function the_preprocess_field(&$vars) {
+  if ($vars['field_name'] === 'field_artworks'
+  && isset($vars['element']['#object']) && $vars['element']['#object']->bundle() === 'exhibition') {
+    $vars['button_title'] = t('Exhibition artworks');
+  }
+
+  // Provide functionality for the 'field_biography' Read More functions.
+  // Use drupal_static() to ensure the ID is only set once per page render,
+  // preventing duplicate id="biography" when the field appears multiple times.
+  if ($vars['field_name'] === 'field_biography' && $vars['element']['#formatter'] !== 'text_trimmed') {
+    $used = &drupal_static('the_biography_id_used', FALSE);
+    if (!$used) {
+      $vars['attributes']['id'] = 'biography';
+      $used = TRUE;
+    }
+  }
+}
+
+function the_preprocess_form_element(&$vars) {
+  if (isset($vars["element"]["#type"]) && $vars["element"]["#type"] === 'select') {
+    $vars["description_display"] = 'invisible';
+  }
+}
+
+/**
+ * Implements hook_preprocess_HOOK().
+ */
+function the_preprocess_menu__main__the(&$variables) {
+  $paths = [
+    'artists',
+    'kuenstler',
+  ];
+  $uri = Drupal::request()->getRequestUri();
+  $str = ltrim($uri, '/');
+  $variables['disable_lang_switch'] = in_array($str, $paths);
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ *
+ * Remove the Generator meta tag for security/SEO hygiene.
+ */
+function the_page_attachments_alter(array &$attachments) {
+  foreach ($attachments['#attached']['html_head'] as $key => $tag) {
+    if (isset($tag[1]) && $tag[1] === 'system_meta_generator') {
+      unset($attachments['#attached']['html_head'][$key]);
+    }
+  }
+}

@@ -1,0 +1,24 @@
+uuid: f0dda136-c5f4-4b19-a390-30fb5a3c12e0
+langcode: de
+status: true
+dependencies:
+  config:
+    - field.storage.file.field_image_title_text
+    - file_entity.type.image
+  enforced:
+    module:
+      - file_entity
+_core:
+  default_config_hash: V78_pEpA5_K6bXc7Z2UTpvPKBl7PRXJXK51QbVsKL40
+id: file.image.field_image_title_text
+field_name: field_image_title_text
+entity_type: file
+bundle: image
+label: Titeltext
+description: 'Der Titeltext wird im Tooltip verwendet, wenn ein Benutzer mit der Maus über das Bild fährt. Das Hinzufügen von Titeltext erleichtert das Verständnis des Kontextes eines Bildes und verbessert die Benutzerfreundlichkeit.'
+required: false
+translatable: false
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

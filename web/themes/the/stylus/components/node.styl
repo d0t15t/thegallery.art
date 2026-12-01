@@ -1,0 +1,116 @@
+@require 'vars'
+@require 'components/image'
+
+.teaser-list.ul
+  margin-top 20px
+
+  li + li
+    border-top 1px solid $color_grey
+    margin-top 20px
+    padding-top 25px
+
+.the-content-list
+  ul @extend .teaser-list.ul
+
+.full-width-image
+  padding 0
+  margin 0
+  img
+    width 100%
+    height auto
+
+
+article.node--view-mode-full
+  .field__label
+    color $color_grey
+    font-weight lighter
+
+  h1
+    font-size 2em
+    //line-height 1em
+    padding-left 10px
+
+    @media all and (min-width: 768px)
+      padding-left 0
+
+
+@media all and (min-width: 768px)
+  article.node--view-mode-full
+    margin-top 20px
+
+    + h1
+      margin-bottom 10px
+
+  // Exhibition node
+
+  //.view-exhibitions
+  //  background-color pink
+  //  .glide__arrows
+  //    background red
+
+.layout .layout__region--content .block
+  .node--type-artist
+  .node--type-artist
+    &.node--view-mode-teaser
+      img
+        display flex
+
+.node--type-events
+.node--type-project
+.node--type-article
+  &.node--view-mode-teaser
+    *
+      text-align left
+    img
+      max-width 100%
+      height auto
+      width 100%
+    .block-field-blocknodeeventsfield-featured-image
+      padding 0
+    &+.node--view-mode-teaser
+      margin-top 20px
+      border-top 1px solid $color_grey
+
+.node--type-artist
+  &.node--view-mode-full
+    margin-bottom 150px
+
+    .block-field-blocknodeartistfield-portrait
+      img
+        border 1px solid black
+        
+    .block-field-blocknodeartistfield-artworks
+      ul
+        li
+          max-width 300px
+          img
+            max-width 100%
+            height auto
+            width 100%
+
+  &.node--view-mode-teaser
+    img
+      display block
+    h3
+      text-align center
+
+.slick
+  padding-bottom 20px
+
+ul.exhibitions
+  margin 0
+  padding 0
+  list-style none
+  li + li
+    border-top: 1px solid grey
+    padding-top: 30px
+
+  .node--view-mode-exhibition-teaser
+    padding-bottom 20px
+    h3
+      font-size 1.2em
+      padding-bottom 7px
+
+    //.field--name-field-image
+    //  img
+        //padding-bottom 30px

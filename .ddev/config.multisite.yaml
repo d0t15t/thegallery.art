@@ -1,0 +1,3 @@
+# Local hostnames: https://thegallery.ddev.site (the), https://zeigen.thegallery.ddev.site (zeigen)
+additional_hostnames:
+  - zeigen.thegallery

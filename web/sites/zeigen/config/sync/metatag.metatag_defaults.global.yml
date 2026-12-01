@@ -1,0 +1,26 @@
+uuid: 0caedf0c-7b87-49c8-91c6-4fd6ea5f3b56
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: sL588ui1E_8-2c_UupwyYxcqX2OVyMFp3HTLbbFqvPc
+id: global
+label: Global
+tags:
+  canonical_url: '[current-page:url]'
+  description: 'ZEIGEN e.V. ist eine gemeinnützige Organisation, die sich der Förderung interkultureller Zusammenarbeit und künstlerischer Projekte verschrieben hat. Seit 2023 setzen wir uns für den Austausch und die Zusammenarbeit zwischen Künstler*innen aus verschiedenen Ländern ein und organisieren Veranstaltungen, Ausstellungen und Workshops.'
+  title: '[current-page:title] | [site:name]'
+  robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  og_site_name: '[site:name]'
+  og_type: website
+  og_url: '[current-page:url]'
+  og_title: '[current-page:title]'
+  og_description: '[current-page:metatag:description]'
+  og_image: 'https://zeigen.online/sites/zeigen/files/zeigen-logo_0.png'
+  og_image_secure_url: 'https://zeigen.online/sites/zeigen/files/zeigen-logo_0.png'
+  og_image_alt: 'ZEIGEN e.V.'
+  twitter_cards_type: summary_large_image
+  twitter_cards_title: '[current-page:title]'
+  twitter_cards_description: '[current-page:metatag:description]'
+  twitter_cards_image: 'https://zeigen.online/sites/zeigen/files/zeigen-logo_0.png'
+  image_src: 'https://zeigen.online/sites/zeigen/files/zeigen-logo_0.png'

@@ -1,0 +1,31 @@
+uuid: 0caedf0c-7b87-49c8-91c6-4fd6ea5f3b56
+langcode: de
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: sL588ui1E_8-2c_UupwyYxcqX2OVyMFp3HTLbbFqvPc
+id: global
+label: Global
+tags:
+  canonical_url: '[current-page:url]'
+  description: 'THE Gallery is a contemporary art space in a historic water mill in the Itz valley, Bamberg region. Exhibitions, artists, and cultural events two and a half hours from Berlin.'
+  image_src: 'https://thegallery.art/sites/the/files/THE-gallery.png'
+  og_country_name: Germany
+  og_description: '[current-page:metatag:description]'
+  og_image: 'https://thegallery.art/sites/the/files/THE-gallery.png'
+  og_image_alt: 'THE Gallery'
+  og_image_secure_url: 'https://thegallery.art/sites/the/files/THE-gallery.png'
+  og_locality: Mürsbach
+  og_phone_number: '+49 160 556 2 556'
+  og_postal_code: '96179'
+  og_site_name: '[site:name]'
+  og_street_address: 'Mühlstraße 8'
+  og_title: '[current-page:title]'
+  og_type: website
+  og_url: '[current-page:url]'
+  title: '[current-page:title] | [site:name]'
+  twitter_cards_description: '[current-page:metatag:description]'
+  twitter_cards_title: '[current-page:title]'
+  robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  twitter_cards_type: summary_large_image
+  twitter_cards_image: 'https://thegallery.art/sites/the/files/THE-gallery.png'

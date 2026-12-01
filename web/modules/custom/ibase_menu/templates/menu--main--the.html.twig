@@ -1,0 +1,60 @@
+{#
+/**
+ * @file
+ * Theme override to display a menu.
+ *
+ * Available variables:
+ * - menu_name: The machine name of the menu.
+ * - items: A nested list of menu items. Each menu item contains:
+ *   - attributes: HTML attributes for the menu item.
+ *   - below: The menu item child items.
+ *   - title: The menu link title.
+ *   - url: The menu link url, instance of \Drupal\Core\Url
+ *   - localized_options: Menu link localized options.
+ *   - is_expanded: TRUE if the link has visible children within the current
+ *     menu tree.
+ *   - is_collapsed: TRUE if the link has children within the current menu tree
+ *     that are not currently visible.
+ *   - in_active_trail: TRUE if the link is in the active trail.
+ */
+#}
+
+{{ attach_library('ibase_menu/main_menu') }}
+
+{{ menus.menu_links(items, attributes, 0) }}
+  {% if items %}
+    <div class="menu--main the-main-menu">
+
+      {% if menu_level == 0 %}
+      <ul{{ attributes.addClass('menu', 'the-main-menu--menu', 'the-main-menu--menu--closed') }} id="main-menu">
+        {% else %}
+        <ul class="menu">
+          {% endif %}
+          {% for item in items %}
+            {% set classes = [
+              'menu-item',
+              item.is_expanded ? 'menu-item--expanded',
+              item.is_collapsed ? 'menu-item--collapsed',
+              item.in_active_trail ? 'menu-item--active-trail',
+            ] %}
+            <li{{ item.attributes.addClass(classes) }}>
+              {{ link(item.title, item.url) }}
+              {% if item.below %}
+                {{ menus.menu_links(item.below, attributes, menu_level + 1) }}
+              {% endif %}
+            </li>
+          {% endfor %}
+          {% if drupal_block('language_switcher') and not disable_lang_switch %}
+            <li>
+              {{ drupal_block('language_dropdown_block:language_interface') }}
+            </li>
+          {% endif %}
+        </ul>
+        <button class="menu-toggle the-main-menu--button" aria-expanded="false" aria-controls="main-menu">
+          <span class="menu-toggle__icon">
+              <i class="fas fa-bars"></i>
+          </span>
+          <span class="menu-toggle__text visually-hidden">Main menu</span>
+        </button>
+    </div>
+  {% endif %}

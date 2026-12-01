@@ -1,0 +1,214 @@
+base:
+  version: VERSION
+  js:
+    js/components/main-menu.js:
+      weight: -10
+  dependencies:
+    - core/drupal
+    - core/drupal.debounce
+    - core/once
+#    - the/cards
+    - the/split-page
+    - the/slider
+    - the/events
+    - the/footer
+  css:
+    theme:
+      css/global.css:
+        weight: 1
+      css/sections.css: {}
+    component:
+      #custom
+#      css/elements/cards.css:
+#        weight: -9
+      #stable9
+      css/components/action-links.css:
+        weight: -10
+      css/components/breadcrumb.css:
+        weight: -10
+      css/components/button.css:
+        weight: -10
+      css/components/collapse-processed.css:
+        weight: -10
+      css/components/container-inline.css:
+        weight: -10
+      css/components/details.css:
+        weight: -10
+      css/components/exposed-filters.css:
+        weight: -10
+      css/components/field.css:
+        weight: -10
+      css/components/form.css:
+        weight: -10
+      css/components/header.css:
+        weight: -10
+      css/components/icons.css:
+        weight: -10
+      css/components/image.css:
+        weight: -10
+      css/components/inline-form.css:
+        weight: -10
+      css/components/item-list.css:
+        weight: -10
+      css/components/link.css:
+        weight: -10
+      css/components/links.css:
+        weight: -10
+      css/components/menu.css:
+        weight: -10
+      css/components/more-link.css:
+        weight: -10
+      css/components/pager.css:
+        weight: -10
+      css/components/tabledrag.css:
+        weight: -10
+      css/components/tableselect.css:
+        weight: -10
+      css/components/tablesort.css:
+        weight: -10
+      css/components/tabs.css:
+        weight: -10
+      css/components/textarea.css:
+        weight: -10
+      css/components/ui-dialog.css:
+        weight: -10
+#custom
+footer:
+  version: VERSION
+  css:
+    component:
+      css/elements/footer.css:
+        weight: -9
+bg-image:
+  version: VERSION
+  css:
+    component:
+      css/elements/bg-image.css:
+        weight: -9
+cards:
+  version: VERSION
+  css:
+    component:
+      css/elements/cards.css:
+        weight: -9
+form-filters:
+  version: VERSION
+  css:
+    component:
+      css/elements/filters.css:
+        weight: -9
+
+project:
+  version: VERSION
+  css:
+    component:
+      css/elements/project.css:
+        weight: -9
+events:
+  version: VERSION
+  css:
+    component:
+      css/elements/events.css:
+        weight: -9
+
+split-page:
+  version: VERSION
+  css:
+    component:
+      css/layouts/split-page.css: {}
+  js:
+    js/layouts/split-page.js: {}
+
+slider:
+  version: VERSION
+  css:
+    component:
+      css/elements/slider.css: { }
+  js:
+    js/components/slider.js: { attributes: { type: module } }
+  dependencies:
+    - the/glidejs
+    - ibase_menu/fontawesome
+
+glidejs:
+  version: VERSION
+  css:
+    theme:
+      node_modules/@glidejs/glide/dist/css/glide.core.min.css: {}
+      node_modules/@glidejs/glide/dist/css/glide.theme.min.css: {}
+
+#stable9
+dialog:
+  version: VERSION
+  css:
+    component:
+      css/components/dialog.css:
+        weight: -10
+dropbutton:
+  version: VERSION
+  css:
+    component:
+      css/components/dropbutton.css:
+        weight: -10
+file:
+  version: VERSION
+  css:
+    component:
+      css/components/file.css:
+        weight: -10
+image:
+  version: VERSION
+  css:
+    component:
+      css/components/image.css: {}
+image-widget:
+  version: VERSION
+  css:
+    component:
+      css/components/image-widget.css: {}
+indented:
+  version: VERSION
+  css:
+    component:
+      css/components/indented.css: {}
+messages:
+  version: VERSION
+  css:
+    component:
+      css/components/messages.css:
+        weight: -10
+node:
+  version: VERSION
+  css:
+    component:
+      css/components/node.css:
+        weight: -10
+progress:
+  version: VERSION
+  css:
+    component:
+      css/components/progress.css:
+        weight: -10
+search-results:
+  version: VERSION
+  css:
+    component:
+      css/components/search-results.css: {}
+user:
+  version: VERSION
+  css:
+    component:
+      css/components/user.css:
+        weight: -10
+layout:
+  version: VERSION
+  css:
+    component:
+      css/layout.css: {}
+      css/components/overview.css: {}
+
+artists_overview:
+  version: VERSION
+  css:
+    theme:
+      css/layouts/artists-overview.css: {}

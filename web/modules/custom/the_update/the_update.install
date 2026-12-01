@@ -1,0 +1,176 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the THE Update module.
+ */
+
+/**
+ * Re-Add values for field_insurance_value & field_sale_price.
+ */
+function the_update_update_10000(&$sandbox) {
+  $module_handler = \Drupal::service('module_handler');
+  $module_path = $module_handler->getModule('the_update')->getPath();
+  include $module_path . '/updates/10000/10000.php';
+}
+
+/**
+ * Update the field_dimensions_unit.
+ */
+function the_update_update_10001(&$sandbox) {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $node_storage = $entity_type_manager->getStorage('node');
+  $artworks = $node_storage->loadByProperties(['type' => 'artwork', 'status' => 1]);
+  foreach ($artworks as $artwork) {
+    $artwork->set('field_dimensions_unit', 'cm');
+    $artwork->save();
+  }
+}
+
+/**
+ * Create missing translations for all translatable content in all languages.
+ */
+function the_update_update_10002(&$sandbox) {
+  $entity_type_manager = \Drupal::entityTypeManager();
+  $translation_manager = \Drupal::service('content_translation.manager');
+  $bundle_info = \Drupal::service('entity_type.bundle.info');
+  $langcodes = array_keys(\Drupal::languageManager()->getLanguages());
+  $pathauto_generator = \Drupal::service('pathauto.generator');
+
+  // Re-saving entities must not regenerate the existing aliases of their
+  // source translations, so tell pathauto to leave existing aliases alone for
+  // the duration of this update (in-memory override, nothing is saved).
+  $GLOBALS['config']['pathauto.settings']['update_action'] = \Drupal\pathauto\PathautoGeneratorInterface::UPDATE_ACTION_NO_NEW;
+  \Drupal::configFactory()->reset('pathauto.settings');
+
+  if (!isset($sandbox['items'])) {
+    $sandbox['items'] = [];
+    foreach (array_keys($translation_manager->getSupportedEntityTypes()) as $entity_type_id) {
+      $definition = $entity_type_manager->getDefinition($entity_type_id);
+      $bundle_key = $definition->getKey('bundle');
+      foreach (array_keys($bundle_info->getBundleInfo($entity_type_id)) as $bundle) {
+        if (!$translation_manager->isEnabled($entity_type_id, $bundle)) {
+          continue;
+        }
+        $query = $entity_type_manager->getStorage($entity_type_id)->getQuery()->accessCheck(FALSE);
+        if ($bundle_key) {
+          $query->condition($bundle_key, $bundle);
+        }
+        foreach ($query->execute() as $id) {
+          $sandbox['items'][] = [$entity_type_id, $id];
+        }
+      }
+    }
+    $sandbox['total'] = count($sandbox['items']);
+    $sandbox['created'] = 0;
+  }
+
+  // Fields that must not be copied from the source translation.
+  $skip = [
+    'path',
+    'default_langcode',
+    'content_translation_source',
+    'content_translation_outdated',
+    'revision_translation_affected',
+    'revision_default',
+  ];
+
+  foreach (array_splice($sandbox['items'], 0, 25) as [$entity_type_id, $id]) {
+    $storage = $entity_type_manager->getStorage($entity_type_id);
+    /** @var \Drupal\Core\Entity\ContentEntityInterface $entity */
+    $entity = $storage->load($id);
+    if (!$entity) {
+      continue;
+    }
+    $source = $entity->getUntranslated();
+    // Language-neutral content (und, zxx) cannot be translated.
+    if ($source->language()->isLocked()) {
+      continue;
+    }
+    $definition = $entity->getEntityType();
+    $skip_keys = array_filter([
+      $definition->getKey('id'),
+      $definition->getKey('uuid'),
+      $definition->getKey('revision'),
+      $definition->getKey('langcode'),
+    ]);
+    $missing = array_diff($langcodes, array_keys($entity->getTranslationLanguages()));
+    if (!$missing) {
+      continue;
+    }
+
+    foreach ($missing as $langcode) {
+      $values = [];
+      foreach ($source->getTranslatableFields(FALSE) as $field_name => $field) {
+        if (!in_array($field_name, $skip, TRUE) && !in_array($field_name, $skip_keys, TRUE)) {
+          $values[$field_name] = $field->getValue();
+        }
+      }
+      $translation = $entity->addTranslation($langcode, $values);
+      $translation_manager->getTranslationMetadata($translation)
+        ->setSource($source->language()->getId())
+        ->setOutdated(FALSE);
+      $sandbox['created']++;
+    }
+
+    if ($entity instanceof \Drupal\Core\Entity\RevisionLogInterface) {
+      $entity->setNewRevision(TRUE);
+      $entity->setRevisionLogMessage('Created missing translations: ' . implode(', ', $missing));
+    }
+    $entity->save();
+
+    // Pathauto only aliases the translation that was saved, so generate the
+    // aliases for the new translations explicitly.
+    foreach ($missing as $langcode) {
+      $pathauto_generator->updateEntityAlias($entity->getTranslation($langcode), 'insert');
+    }
+  }
+
+  unset($GLOBALS['config']['pathauto.settings']['update_action']);
+  \Drupal::configFactory()->reset('pathauto.settings');
+
+  $sandbox['#finished'] = $sandbox['total'] ? 1 - count($sandbox['items']) / $sandbox['total'] : 1;
+
+  if ($sandbox['#finished'] >= 1) {
+    return t('Created @count missing translations.', ['@count' => $sandbox['created']]);
+  }
+}
+
+/**
+ * Remove customized German translations that are identical to the English.
+ *
+ * Config that was flagged as German but contained English text made locale
+ * record the English strings as customized German translations, which block
+ * the real translations and end up in the German config overrides.
+ */
+function the_update_update_10003() {
+  $database = \Drupal::database();
+  $query = $database->select('locales_target', 't');
+  $query->innerJoin('locales_source', 's', 's.lid = t.lid');
+  $query->fields('t', ['lid', 'translation'])
+    ->fields('s', ['source'])
+    ->condition('t.language', 'de')
+    ->condition('t.customized', 1);
+  $lids = [];
+  foreach ($query->execute() as $row) {
+    if ($row->translation === $row->source) {
+      $lids[] = $row->lid;
+    }
+  }
+  if (!$lids) {
+    return t('No identical customized German translations found.');
+  }
+
+  foreach (array_chunk($lids, 500) as $chunk) {
+    $database->delete('locales_target')
+      ->condition('language', 'de')
+      ->condition('lid', $chunk, 'IN')
+      ->execute();
+  }
+
+  // Rebuild the German overrides of the config that used these strings.
+  $config_manager = \Drupal::service('locale.config_manager');
+  $config_manager->updateConfigTranslations($config_manager->getStringNames($lids), ['de']);
+
+  return t('Removed @count customized German translations identical to the English.', ['@count' => count($lids)]);
+}

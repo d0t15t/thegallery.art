@@ -1,0 +1,113 @@
+uuid: 37a4a82c-0ccd-42e6-8517-507eaea8d52a
+langcode: en
+status: true
+dependencies:
+  config:
+    - core.entity_form_mode.node.entity_browser_artist_artworks
+    - entity_browser.browser.media_images
+    - field.field.node.artwork.body
+    - field.field.node.artwork.field_artists
+    - field.field.node.artwork.field_artists_catalog_number
+    - field.field.node.artwork.field_condition
+    - field.field.node.artwork.field_dimensions
+    - field.field.node.artwork.field_dimensions_unit
+    - field.field.node.artwork.field_dimensions_variable
+    - field.field.node.artwork.field_duration
+    - field.field.node.artwork.field_edition
+    - field.field.node.artwork.field_files
+    - field.field.node.artwork.field_gallery_reference_number
+    - field.field.node.artwork.field_history
+    - field.field.node.artwork.field_images
+    - field.field.node.artwork.field_info
+    - field.field.node.artwork.field_location
+    - field.field.node.artwork.field_medium
+    - field.field.node.artwork.field_owner
+    - field.field.node.artwork.field_price_insurance_value
+    - field.field.node.artwork.field_price_offset_cost
+    - field.field.node.artwork.field_price_sale
+    - field.field.node.artwork.field_version
+    - field.field.node.artwork.field_workgroups
+    - field.field.node.artwork.field_year
+    - node.type.artwork
+  module:
+    - entity_browser
+    - limited_field_widgets
+    - yearonly
+id: node.artwork.entity_browser_artist_artworks
+targetEntityType: node
+bundle: artwork
+mode: entity_browser_artist_artworks
+content:
+  field_images:
+    type: entity_browser_entity_reference
+    weight: 0
+    region: content
+    settings:
+      entity_browser: media_images
+      field_widget_display: rendered_entity
+      field_widget_edit: true
+      field_widget_remove: true
+      field_widget_replace: false
+      open: true
+      field_widget_display_settings:
+        view_mode: entity_browser
+      selection_mode: selection_append
+    third_party_settings:
+      limited_field_widgets:
+        limit_values: 0
+  field_medium:
+    type: entity_reference_autocomplete
+    weight: -1
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_year:
+    type: yearonly_default
+    weight: -2
+    region: content
+    settings:
+      sort_order: asc
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: -3
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  body: true
+  created: true
+  field_artists: true
+  field_artists_catalog_number: true
+  field_condition: true
+  field_dimensions: true
+  field_dimensions_unit: true
+  field_dimensions_variable: true
+  field_duration: true
+  field_edition: true
+  field_files: true
+  field_gallery_reference_number: true
+  field_history: true
+  field_info: true
+  field_location: true
+  field_owner: true
+  field_price_insurance_value: true
+  field_price_offset_cost: true
+  field_price_sale: true
+  field_version: true
+  field_workgroups: true
+  langcode: true
+  path: true
+  promote: true
+  simple_sitemap: true
+  status: true
+  sticky: true
+  translation: true
+  uid: true
+  url_redirects: true

@@ -1,0 +1,52 @@
+@require 'vars'
+@require 'mq'
+
+.region-primary-menu
+  display flex
+  gap 20px
+
+.menu--main
+  text-transform lowercase
+
+  ul
+    li + li
+      padding-top 20px
+
+@media $mq_up_lxl
+  .menu--main
+    text-align right
+
+  ul.the-main-menu--menu
+    margin 0
+    display flex
+    gap 30px
+
+    li + li
+      padding-top 0
+
+    + .menu-toggle
+      text-align right
+
+
+
+
+  //
+  //@media ($mq_up_large)
+  //  ul.menu
+  //    margin 0
+  //
+  //  //main
+  //  //  .region-content
+  //  //    nav.pager
+  //  //      ul + ul, ul + p
+  //  //        padding-top 0
+  //
+  //  nav
+  //    .menu--main
+  //      padding-right 20px
+  //      ul.menu
+  //        background purple
+  //        padding-right: 30px;
+  //        display flex
+  //        gap 30px
+  //        text-transform lowercase

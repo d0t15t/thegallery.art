@@ -1,0 +1,133 @@
+<?php
+
+use Drupal\Core\Access\AccessResult;
+use Drupal\Core\Field\FieldDefinitionInterface;
+use Drupal\Core\Field\FieldItemListInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Session\AccountInterface;
+
+/**
+ * Implements hook_entity_field_access().
+ *
+ * Artwork prices are internal: only users who can edit artworks may see them.
+ */
+function the_content_entity_field_access($operation, FieldDefinitionInterface $field_definition, AccountInterface $account, ?FieldItemListInterface $items = NULL) {
+  $private_fields = [
+    'field_price_sale',
+    'field_price_insurance_value',
+    'field_price_offset_cost',
+  ];
+  if ($operation === 'view'
+    && $field_definition->getTargetEntityTypeId() === 'node'
+    && in_array($field_definition->getName(), $private_fields, TRUE)) {
+    return AccessResult::forbiddenIf(!$account->hasPermission('edit any artwork content'))
+      ->cachePerPermissions();
+  }
+  return AccessResult::neutral();
+}
+
+function the_content_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  if ($form_id == 'node_artist_edit_form' || $form_id == 'node_artist_form') {
+    $form['actions']['submit']['#submit'][] = '_the_content_artist_form_submit_handler';
+  }
+
+  if (isset($form["field_dimensions"]['widget'][0])) {
+    $arr = $form["field_dimensions"]['widget'][0];
+    // Hide the computed value visually; the dimension JS still needs it.
+    $arr['value']['#wrapper_attributes']['class'][] = 'hidden';
+    $order = ['height', 'width', 'length'];
+    $newOrder = [];
+    foreach ($order as $key) {
+      if (isset($arr[$key])) {
+        $newOrder[$key] = $arr[$key];
+      }
+    }
+    foreach ($arr as $key => $value) {
+      if (!in_array($key, $order)) {
+        $newOrder[$key] = $value;
+      }
+    }
+    $form["field_dimensions"]['widget'][0] = $newOrder;
+  }
+}
+
+/**
+ * Custom submit handler for the 'artist' node type.
+ */
+function _the_content_artist_form_submit_handler(&$form, FormStateInterface $form_state) {
+  try {
+    $node = $form_state->getFormObject()->getEntity();
+    $name_fields = ['field_name', 'field_name_asian'];
+    $name_fields_values = array_map(function ($f) use ($node) {
+      if (!$node->hasField($f)) return '';
+      if ($node->get($f)->isEmpty()) return '';
+      $field_values = $node->get($f)->get(0)->getValue();
+      unset($field_values['title']);
+      return trim(array_reduce($field_values, fn($c, $e) => "$c $e"));
+    }, $name_fields);
+    $node_title = trim(array_reduce($name_fields_values, fn($c, $f) => "$c $f"));
+//    $node->setTitle($node_title);
+//    $node->save();
+  } catch (\Exception $e) {
+    \Drupal::logger('the_content')->error('An error occurred: @message', ['@message' => $e->getMessage()]);
+  }
+}
+
+function the_content_preprocess_field(&$vars) {
+  $field_name = $vars["element"]["#field_name"];
+  $formatter = $vars["element"]["#formatter"];
+  $entity = $vars["element"]["#object"];
+
+  if ($field_name === 'field_dimensions') {
+    $langcode = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    foreach ($vars["items"] as &$item) {
+      $components = ['height', 'width', 'length'];
+      foreach ($components as $component) {
+        if (isset($item["content"]["#$component"])) {
+          $value = $item["content"]["#$component"];
+          // If the value is a round number (example: 18.00) then only display 18
+          if (is_numeric($value) && (float) $value == (int) $value) {
+            $item["content"]["#$component"] = (string) (int) $value;
+          }
+          elseif (is_numeric($value) && $langcode === 'de') {
+            // German uses comma as decimal point.
+            $item["content"]["#$component"] = str_replace('.', ',', (string) $value);
+          }
+
+          // Hide empty length values.
+          if ($component === 'length' && $item["content"]["#$component"] === '0') {
+            $item["content"]["#$component"] = NULL;
+          }
+        }
+      }
+    }
+
+    // Show dimensions unit from parent.
+    if (isset($vars["element"]["#object"])) {
+      $parent = $vars["element"]["#object"];
+      if ($parent->hasField('field_dimensions_unit') && !$parent->get('field_dimensions_unit')->isEmpty()) {
+        $unit = $parent->get('field_dimensions_unit')->getString();
+        $vars["items"][0]['content']['#unit']  = $unit;
+      }
+    }
+  }
+
+}
+
+/**
+ * Implements hook_theme_suggestions_HOOK_alter().
+ */
+function the_content_theme_suggestions_volume_components_field_formatter_alter(array &$suggestions, array &$variables) {
+  $suggestions[] = 'volume_components_field_formatter__the';
+}
+
+/**
+ * Implements hook_theme().
+ */
+function the_content_theme($existing, $type, $theme, $path) {
+  return [
+    'volume-components-field-formatter--the' => [
+      'base hook' => 'volume-components-field-formatter',
+    ],
+  ];
+}
