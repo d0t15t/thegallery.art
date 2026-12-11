@@ -193,9 +193,6 @@
             "drupal/core": {
                 "Also use text editor (CKEditor) for \"summary\" of a text field: https://www.drupal.org/project/drupal/issues/2671162": "patches/ckeditor-summary-drupal11.patch"
             },
-            "drupal/price": {
-                "Drupal 10 compatibility fixes https://www.drupal.org/project/price/issues/3413966": "https://www.drupal.org/files/issues/2024-01-11/drupal-10-compatibility-3413966-1.patch"
-            },
             "drupal/dimension": {
                 "Support units in theme function": "patches/dimensions-add-unit.patch"
             },
@@ -210,7 +207,6 @@
         "drupal-lenient": {
             "allowed-list": [
                 "drupal/addressing",
-                "drupal/price",
                 "drupal/file_management"
             ]
         },
