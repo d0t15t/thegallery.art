@@ -31,7 +31,7 @@ This file gives guidance to WARP (warp.dev) and other coding agents working in t
 - Import a DB dump: `ddev import-db --database=the --file=<dump>.sql` (and `--database=zeigen`).
 - Clear caches: `ddev drush -l <host> cr`.
 - Run DB updates: `ddev drush -l <host> updb -y`.
-- Import config: `ddev drush -l <host> cim -y` (config lives in `web/sites/<site>/config/sync`).
+- Import config: `ddev drush -l <host> cim -y` (config lives in `config/<site>/sync`, e.g. `config/the/sync`).
 - `ddev cmd <command>` (`.ddev/commands/host/cmd`) runs a command inside the web container, in the directory matching your current host directory. Example: `cd web/themes/the && ddev cmd npm install`.
 - Helper shell scripts for DB sync and backups live in `scripts/`.
 
